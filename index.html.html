@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calendário de Conteúdo — Feed Samara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coffee-dark: #3A2A1A;
+    --coffee: #4B3621;
+    --coffee-soft: #8B6F52;
+    --coffee-light: #C9B69C;
+    --rose-aged: #C19A9B;
+    --rose-light: #E6D1CE;
+    --rose-pale: #F4E6E2;
+    --gold: #B08D57;
+    --gold-light: #D4B078;
+    --cream: #FBF7F2;
+    --cream-warm: #F5EDE3;
+    --ivory: #FFFBF5;
+    --shadow-soft: 0 4px 20px rgba(75, 54, 33, 0.08);
+    --shadow-medium: 0 8px 32px rgba(75, 54, 33, 0.12);
+    --shadow-strong: 0 20px 60px rgba(75, 54, 33, 0.25);
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'Outfit', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--cream);
+    color: var(--coffee);
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+    background-image: 
+      radial-gradient(circle at 10% 10%, rgba(193, 154, 155, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(176, 141, 87, 0.06) 0%, transparent 40%);
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 3rem;
+    position: relative;
+  }
+
+  .header-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    opacity: 0.6;
+  }
+
+  .ornament-line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose-aged), transparent);
+  }
+
+  .ornament-diamond {
+    width: 6px;
+    height: 6px;
+    background: var(--rose-aged);
+    transform: rotate(45deg);
+  }
+
+  .brand-tag {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--coffee-soft);
+    margin-bottom: 1rem;
+    font-weight: 400;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 500;
+    line-height: 1.05;
+    color: var(--coffee-dark);
+    letter-spacing: -0.01em;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--rose-aged);
+    font-weight: 400;
+  }
+
+  .header-sub {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.125rem;
+    color: var(--coffee-soft);
+    font-weight: 400;
+    max-width: 520px;
+    margin: 0.5rem auto 0;
+    letter-spacing: 0.01em;
+  }
+
+  /* TABS */
+  .tabs-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+    padding: 0 1rem;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: var(--ivory);
+    border: 1px solid rgba(193, 154, 155, 0.25);
+    border-radius: 100px;
+    padding: 6px;
+    gap: 2px;
+    box-shadow: var(--shadow-soft);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 0.85rem 1.5rem;
+    border: none;
+    background: transparent;
+    color: var(--coffee-soft);
+    cursor: pointer;
+    border-radius: 100px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .tab-btn:hover { color: var(--coffee); }
+
+  .tab-btn.active {
+    background: var(--coffee);
+    color: var(--cream);
+    box-shadow: 0 4px 12px rgba(75, 54, 33, 0.2);
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--ivory);
+    border: 1px solid rgba(193, 154, 155, 0.2);
+    border-radius: 20px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--coffee);
+    letter-spacing: 0.02em;
+  }
+
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+
+  .dot-topo { background: var(--rose-light); }
+  .dot-meio { background: var(--coffee-light); }
+  .dot-fundo { background: linear-gradient(135deg, var(--coffee-dark), var(--gold)); }
+
+  /* TAB CONTENT */
+  .tab-content { display: none; animation: fadeIn 0.6s ease; }
+  .tab-content.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MONTH NAVIGATION */
+  .month-nav {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .month-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--coffee-dark);
+    font-style: italic;
+  }
+
+  .month-sub {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--coffee-soft);
+    margin-top: 0.25rem;
+  }
+
+  /* WEEKDAYS HEADER */
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .weekday {
+    text-align: center;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--coffee-soft);
+    font-weight: 500;
+    padding: 0.5rem 0;
+  }
+
+  /* CALENDAR GRID */
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+  }
+
+  .day-card {
+    aspect-ratio: 1 / 1.15;
+    background: var(--ivory);
+    border: 1px solid rgba(193, 154, 155, 0.15);
+    border-radius: 14px;
+    padding: 0.6rem;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 110px;
+  }
+
+  .day-card.empty {
+    background: transparent;
+    border: 1px dashed rgba(193, 154, 155, 0.15);
+    cursor: default;
+  }
+
+  .day-card.empty:hover { transform: none; box-shadow: none; }
+
+  .day-card.rest-day {
+    background: repeating-linear-gradient(
+      45deg,
+      var(--cream-warm),
+      var(--cream-warm) 6px,
+      var(--ivory) 6px,
+      var(--ivory) 12px
+    );
+    border: 1px dashed rgba(193, 154, 155, 0.35);
+    cursor: default;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .day-card.rest-day:hover { transform: none; box-shadow: none; }
+
+  .day-card.rest-day .day-number {
+    color: var(--rose-aged);
+    margin-bottom: 0.35rem;
+  }
+
+  .rest-label {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.65rem;
+    color: var(--coffee-soft);
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+  }
+
+  .day-card:not(.empty):hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-medium);
+    border-color: var(--rose-aged);
+  }
+
+  .day-number {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--coffee-soft);
+    margin-bottom: 0.35rem;
+    line-height: 1;
+  }
+
+  .day-card.has-content .day-number {
+    color: var(--coffee-dark);
+  }
+
+  .content-badge {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 0.2rem 0.45rem;
+    border-radius: 20px;
+    display: inline-block;
+    align-self: flex-start;
+    margin-bottom: 0.4rem;
+  }
+
+  .content-title {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    font-weight: 500;
+    color: var(--coffee-dark);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: auto;
+  }
+
+  /* FUNNEL COLORS */
+  .funnel-topo {
+    background: linear-gradient(135deg, #F4E6E2 0%, #E6D1CE 100%);
+    border-color: var(--rose-aged) !important;
+  }
+  .funnel-topo .content-badge {
+    background: var(--rose-aged);
+    color: var(--cream);
+  }
+  .funnel-topo .content-title { color: var(--coffee-dark); }
+
+  .funnel-meio {
+    background: linear-gradient(135deg, #EDE0CC 0%, #D9C6A8 100%);
+    border-color: var(--coffee-soft) !important;
+  }
+  .funnel-meio .content-badge {
+    background: var(--coffee-soft);
+    color: var(--cream);
+  }
+
+  .funnel-fundo {
+    background: linear-gradient(135deg, var(--coffee-dark) 0%, var(--gold) 120%);
+    border-color: var(--gold) !important;
+  }
+  .funnel-fundo .day-number,
+  .funnel-fundo .content-title { color: var(--cream) !important; }
+  .funnel-fundo .content-badge {
+    background: var(--gold-light);
+    color: var(--coffee-dark);
+  }
+
+  /* Decorative corner ornament on content cards */
+  .day-card.has-content::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.4;
+  }
+
+  /* IDEAS BANK (Banco de Ideias) */
+  .ideas-section { margin-bottom: 2.5rem; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(193, 154, 155, 0.25);
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: var(--coffee-dark);
+    font-style: italic;
+  }
+
+  .section-count {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--coffee-soft);
+  }
+
+  .ideas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .idea-card {
+    background: var(--ivory);
+    border: 1px solid rgba(193, 154, 155, 0.2);
+    border-radius: 16px;
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .idea-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-medium);
+    border-color: var(--rose-aged);
+  }
+
+  .idea-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--rose-aged);
+    transition: width 0.3s;
+  }
+
+  .idea-card:hover::before { width: 8px; }
+
+  .idea-card[data-funnel="meio"]::before { background: var(--coffee-soft); }
+  .idea-card[data-funnel="fundo"]::before { background: var(--gold); }
+
+  .idea-meta {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .idea-tag {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 0.25rem 0.55rem;
+    border-radius: 20px;
+    background: var(--cream-warm);
+    color: var(--coffee);
+  }
+
+  .idea-tag.funnel-tag {
+    background: var(--rose-light);
+    color: var(--coffee-dark);
+  }
+
+  .idea-card[data-funnel="meio"] .funnel-tag {
+    background: var(--coffee-light);
+    color: var(--coffee-dark);
+  }
+
+  .idea-card[data-funnel="fundo"] .funnel-tag {
+    background: var(--coffee-dark);
+    color: var(--gold-light);
+  }
+
+  .idea-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--coffee-dark);
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+  }
+
+  .idea-location {
+    font-size: 0.75rem;
+    color: var(--coffee-soft);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-style: italic;
+  }
+
+  /* FUNIL ESTRATÉGIA */
+  .funnel-strategy {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .funnel-card {
+    background: var(--ivory);
+    border-radius: 24px;
+    padding: 2rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(193, 154, 155, 0.2);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .funnel-card.topo {
+    background: linear-gradient(160deg, var(--rose-pale) 0%, var(--ivory) 70%);
+  }
+
+  .funnel-card.meio {
+    background: linear-gradient(160deg, #F0E3CE 0%, var(--ivory) 70%);
+  }
+
+  .funnel-card.fundo {
+    background: linear-gradient(160deg, var(--coffee-dark) 0%, var(--coffee) 100%);
+    color: var(--cream);
+  }
+
+  .funnel-step {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--coffee-soft);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .funnel-card.fundo .funnel-step { color: var(--gold-light); }
+
+  .funnel-name {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 500;
+    font-style: italic;
+    margin-bottom: 1rem;
+    color: var(--coffee-dark);
+  }
+
+  .funnel-card.fundo .funnel-name { color: var(--cream); }
+
+  .funnel-desc {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--coffee);
+    margin-bottom: 1.25rem;
+  }
+
+  .funnel-card.fundo .funnel-desc { color: var(--rose-light); }
+
+  .funnel-ctas {
+    list-style: none;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(75, 54, 33, 0.15);
+  }
+
+  .funnel-card.fundo .funnel-ctas { border-top-color: rgba(255, 251, 245, 0.15); }
+
+  .funnel-ctas li {
+    font-size: 0.82rem;
+    padding: 0.4rem 0;
+    color: var(--coffee);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .funnel-card.fundo .funnel-ctas li { color: var(--cream); }
+
+  .funnel-ctas li::before {
+    content: '✦';
+    color: var(--rose-aged);
+    font-size: 0.7rem;
+    margin-top: 2px;
+  }
+
+  .funnel-card.meio .funnel-ctas li::before { color: var(--coffee-soft); }
+  .funnel-card.fundo .funnel-ctas li::before { color: var(--gold-light); }
+
+  /* STATS */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--ivory);
+    border: 1px solid rgba(193, 154, 155, 0.2);
+    border-radius: 16px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 600;
+    color: var(--coffee-dark);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--coffee-soft);
+    margin-top: 0.5rem;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(58, 42, 26, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 1rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  .modal {
+    background: var(--ivory);
+    border-radius: 24px;
+    max-width: 620px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: var(--shadow-strong);
+    transform: scale(0.95);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modal-overlay.active .modal { transform: scale(1); }
+
+  .modal-header {
+    padding: 2rem 2rem 1.25rem;
+    border-bottom: 1px solid rgba(193, 154, 155, 0.2);
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: var(--cream-warm);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--coffee);
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    font-family: var(--font-body);
+  }
+
+  .modal-close:hover {
+    background: var(--rose-aged);
+    color: var(--cream);
+    transform: rotate(90deg);
+  }
+
+  .modal-tags {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .modal-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    background: var(--cream-warm);
+    color: var(--coffee);
+  }
+
+  .modal-tag.funnel-topo-tag { background: var(--rose-aged); color: var(--cream); }
+  .modal-tag.funnel-meio-tag { background: var(--coffee-soft); color: var(--cream); }
+  .modal-tag.funnel-fundo-tag { background: var(--coffee-dark); color: var(--gold-light); }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: var(--coffee-dark);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  .modal-location {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--coffee-soft);
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+
+  .modal-body { padding: 1.5rem 2rem 2rem; }
+
+  .script-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .script-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .script-label-text {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rose-aged);
+    font-weight: 600;
+  }
+
+  .script-label-time {
+    font-size: 0.68rem;
+    color: var(--coffee-soft);
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+
+  .script-divider {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--rose-aged), transparent);
+  }
+
+  .script-content {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--coffee);
+    padding: 0.75rem 1rem;
+    background: var(--cream-warm);
+    border-radius: 12px;
+    border-left: 3px solid var(--rose-aged);
+  }
+
+  .script-section.solution .script-content {
+    border-left-color: var(--coffee-soft);
+    background: linear-gradient(135deg, #F5EDE3, #EDE0CC);
+  }
+
+  .script-section.cta .script-content {
+    border-left-color: var(--gold);
+    background: linear-gradient(135deg, var(--coffee-dark), var(--coffee));
+    color: var(--cream);
+    font-weight: 500;
+  }
+
+  .script-section.cta .script-label-text { color: var(--gold); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    margin-top: 3rem;
+    padding: 2rem 1rem;
+    border-top: 1px solid rgba(193, 154, 155, 0.2);
+    font-size: 0.8rem;
+    color: var(--coffee-soft);
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+
+  footer em { color: var(--rose-aged); }
+
+  /* MOBILE RESPONSIVE */
+  @media (max-width: 768px) {
+    .container { padding: 1rem 0.75rem 3rem; }
+    
+    header { padding: 1.5rem 0.5rem 2rem; }
+    
+    .weekday {
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+    }
+    
+    .calendar { gap: 0.35rem; }
+    
+    .day-card {
+      padding: 0.4rem;
+      border-radius: 10px;
+      min-height: 85px;
+    }
+    
+    .day-number { font-size: 0.9rem; margin-bottom: 0.2rem; }
+    
+    .content-badge {
+      font-size: 0.45rem;
+      padding: 0.12rem 0.3rem;
+      margin-bottom: 0.25rem;
+    }
+    
+    .content-title {
+      font-size: 0.6rem;
+      -webkit-line-clamp: 2;
+      line-height: 1.2;
+    }
+    
+    .tab-btn {
+      padding: 0.7rem 1rem;
+      font-size: 0.72rem;
+    }
+    
+    .legend {
+      padding: 1rem;
+      gap: 0.75rem;
+    }
+    
+    .legend-item { font-size: 0.72rem; }
+    
+    .modal-header { padding: 1.5rem 1.25rem 1rem; }
+    .modal-body { padding: 1.25rem; }
+    .modal-title { font-size: 1.4rem; }
+    
+    .ideas-grid { grid-template-columns: 1fr; }
+    
+    .funnel-strategy { grid-template-columns: 1fr; gap: 1rem; }
+    
+    .stat-number { font-size: 1.75rem; }
+  }
+
+  @media (max-width: 380px) {
+    .day-card { min-height: 75px; padding: 0.3rem; }
+    .content-badge { font-size: 0.42rem; }
+    .content-title { font-size: 0.55rem; }
+  }
+
+  /* Animations */
+  .day-card.has-content {
+    animation: cardIn 0.5s ease backwards;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-ornament">
+      <span class="ornament-line"></span>
+      <span class="ornament-diamond"></span>
+      <span class="ornament-line"></span>
+    </div>
+    <div class="brand-tag">Estratégia · Conteúdo · Mentoria</div>
+    <h1>Feed <em>Samara</em></h1>
+    <p class="header-sub">Calendário editorial para mulheres que constroem lar, identidade e autoridade.</p>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs-wrapper">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="calendar">Calendário Mensal</button>
+      <button class="tab-btn" data-tab="ideas">Banco de Ideias</button>
+      <button class="tab-btn" data-tab="funnel">Estratégia de Funil</button>
+    </div>
+  </div>
+
+  <!-- CALENDAR TAB -->
+  <div class="tab-content active" id="tab-calendar">
+    
+    <div class="month-nav">
+      <div class="month-title">Maio 2026</div>
+      <div class="month-sub">31 dias · 30 conteúdos estratégicos</div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot dot-topo"></span> Topo de Funil · Atração</div>
+      <div class="legend-item"><span class="legend-dot dot-meio"></span> Meio de Funil · Autoridade</div>
+      <div class="legend-item"><span class="legend-dot dot-fundo"></span> Fundo de Funil · Conversão</div>
+    </div>
+
+    <div class="weekdays">
+      <div class="weekday">Dom</div>
+      <div class="weekday">Seg</div>
+      <div class="weekday">Ter</div>
+      <div class="weekday">Qua</div>
+      <div class="weekday">Qui</div>
+      <div class="weekday">Sex</div>
+      <div class="weekday">Sáb</div>
+    </div>
+
+    <div class="calendar" id="calendarGrid"></div>
+  </div>
+
+  <!-- IDEAS BANK TAB -->
+  <div class="tab-content" id="tab-ideas">
+    <div class="stats">
+      <div class="stat-card"><div class="stat-number">12</div><div class="stat-label">Opinião</div></div>
+      <div class="stat-card"><div class="stat-number">6</div><div class="stat-label">React</div></div>
+      <div class="stat-card"><div class="stat-number">6</div><div class="stat-label">Listas</div></div>
+      <div class="stat-card"><div class="stat-number">3</div><div class="stat-label">Dinâmicos</div></div>
+      <div class="stat-card"><div class="stat-number">3</div><div class="stat-label">Conversão</div></div>
+    </div>
+
+    <div class="ideas-section">
+      <div class="section-header">
+        <h2 class="section-title">Opinião</h2>
+        <span class="section-count">Pilares da autoridade</span>
+      </div>
+      <div class="ideas-grid" id="ideas-opiniao"></div>
+    </div>
+
+    <div class="ideas-section">
+      <div class="section-header">
+        <h2 class="section-title">React</h2>
+        <span class="section-count">Engajamento & quebra de mitos</span>
+      </div>
+      <div class="ideas-grid" id="ideas-react"></div>
+    </div>
+
+    <div class="ideas-section">
+      <div class="section-header">
+        <h2 class="section-title">Listas</h2>
+        <span class="section-count">Conteúdo para salvar</span>
+      </div>
+      <div class="ideas-grid" id="ideas-listas"></div>
+    </div>
+
+    <div class="ideas-section">
+      <div class="section-header">
+        <h2 class="section-title">Conteúdo Dinâmico</h2>
+        <span class="section-count">Post & trend</span>
+      </div>
+      <div class="ideas-grid" id="ideas-dinamico"></div>
+    </div>
+
+    <div class="ideas-section">
+      <div class="section-header">
+        <h2 class="section-title">Conversão & Depoimento</h2>
+        <span class="section-count">Os 3 estratégicos do mês</span>
+      </div>
+      <div class="ideas-grid" id="ideas-conversao"></div>
+    </div>
+  </div>
+
+  <!-- FUNNEL STRATEGY TAB -->
+  <div class="tab-content" id="tab-funnel">
+    
+    <div class="section-header" style="border: none; margin-bottom: 1.5rem;">
+      <h2 class="section-title">A jornada da seguidora</h2>
+      <span class="section-count">Do scroll à mentoria</span>
+    </div>
+
+    <div class="funnel-strategy">
+      
+      <div class="funnel-card topo">
+        <div class="funnel-step">Etapa 01</div>
+        <div class="funnel-name">Topo · Atração</div>
+        <p class="funnel-desc">Conteúdo que para o scroll, gera identificação imediata e constrói a comunidade. Aqui ela se reconhece e decide seguir.</p>
+        <ul class="funnel-ctas">
+          <li>"Compartilhe com uma amiga que precisa ouvir isso."</li>
+          <li>"Me siga para mais reflexões assim."</li>
+          <li>"Salva esse vídeo para reler depois."</li>
+          <li>"Marca aquela amiga nos comentários."</li>
+        </ul>
+      </div>
+
+      <div class="funnel-card meio">
+        <div class="funnel-step">Etapa 02</div>
+        <div class="funnel-name">Meio · Autoridade</div>
+        <p class="funnel-desc">Conteúdo que ensina, prova método e aprofunda o relacionamento. Aqui ela confia em você e consome conteúdo longo.</p>
+        <ul class="funnel-ctas">
+          <li>"Comenta aqui qual desses você mais se identifica."</li>
+          <li>"Salva esse roteiro para aplicar na sua semana."</li>
+          <li>"Me conta no direct: isso faz sentido pra sua realidade?"</li>
+          <li>"Quer a parte 2? Comenta 'QUERO' aqui embaixo."</li>
+        </ul>
+      </div>
+
+      <div class="funnel-card fundo">
+        <div class="funnel-step">Etapa 03</div>
+        <div class="funnel-name">Fundo · Conversão</div>
+        <p class="funnel-desc">Prova social, storytelling de transformação e chamada direta. Aqui ela decide dar o próximo passo: entrar na mentoria.</p>
+        <ul class="funnel-ctas">
+          <li>"Comenta MENTORIA que eu te chamo no direct."</li>
+          <li>"Link na bio para as últimas vagas da turma."</li>
+          <li>"Manda um oi no direct com a palavra TRANSFORMAÇÃO."</li>
+          <li>"Se identificou? A próxima aluna pode ser você."</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="section-header" style="margin-top: 2.5rem;">
+      <h2 class="section-title">Distribuição semanal</h2>
+      <span class="section-count">Ritmo & cadência</span>
+    </div>
+
+    <div style="background: var(--ivory); border: 1px solid rgba(193, 154, 155, 0.2); border-radius: 20px; padding: 1.75rem; line-height: 1.8; color: var(--coffee);">
+      <p style="margin-bottom: 1rem;"><strong style="font-family: var(--font-display); font-size: 1.1rem; color: var(--coffee-dark); font-style: italic;">1 conteúdo por dia</strong> — mistura equilibrada entre opinião, react e listas, com picos estratégicos de conversão.</p>
+      <p style="margin-bottom: 0.75rem; font-size: 0.92rem;"><span style="color: var(--rose-aged); font-weight: 600;">✦ Segundas</span> — Abertura da semana com Opinião forte (identificação).</p>
+      <p style="margin-bottom: 0.75rem; font-size: 0.92rem;"><span style="color: var(--rose-aged); font-weight: 600;">✦ Terças & Quintas</span> — React e dinâmicos (engajamento rápido).</p>
+      <p style="margin-bottom: 0.75rem; font-size: 0.92rem;"><span style="color: var(--coffee-soft); font-weight: 600;">✦ Quartas</span> — Listas e conteúdo educativo (salvamento).</p>
+      <p style="margin-bottom: 0.75rem; font-size: 0.92rem;"><span style="color: var(--gold); font-weight: 600;">✦ Sextas</span> — Pico de alcance · Conversão & depoimento.</p>
+      <p style="font-size: 0.92rem;"><span style="color: var(--coffee-soft); font-weight: 600;">✦ Finais de semana</span> — Opinião emocional & bastidores (humanização).</p>
+    </div>
+
+  </div>
+
+  <footer>
+    Feito com intenção para <em>mulheres que escolhem a si mesmas</em>.
+  </footer>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <button class="modal-close" id="modalClose" aria-label="Fechar">×</button>
+      <div class="modal-tags" id="modalTags"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-location" id="modalLocation"></div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  // ========= DATA: 30 CONTENT THEMES =========
+  const contentData = [
+    // OPINIÃO (12)
+    {
+      id: 1, category: 'Opinião', funnel: 'topo',
+      title: 'Você não está cansada. Está ressentida.',
+      location: 'Quarto',
+      hook: 'E se o seu cansaço não for físico? E se ele tiver nome, sobrenome e uma conta que ninguém te ajudou a pagar?',
+      development: 'Toda mulher que acorda exausta antes mesmo do dia começar já sentiu isso. Não é preguiça, não é fraqueza. É o peso invisível de carregar sozinha o que deveria ser dividido. Ressentimento é o cansaço emocional que virou rotina.',
+      solution: 'Nomeie o que você sente. Pergunte-se: o que eu venho engolindo? Escreva. Depois, tenha a conversa difícil. Não grite. Apenas diga o que nunca disse. Ressentimento morre quando vira palavra.',
+      cta: 'Compartilhe com uma amiga que precisa ler isso hoje ✦'
+    },
+    {
+      id: 2, category: 'Opinião', funnel: 'topo',
+      title: 'Submissão bíblica não é apagamento.',
+      location: 'Escritório',
+      hook: 'Te ensinaram que submissão é silêncio. E te fizeram pensar que obediência é desaparecer.',
+      development: 'Muita mulher cristã vive exausta tentando ser "submissa" enquanto some dentro do próprio casamento. Mas submissão bíblica não é renúncia da própria voz, do próprio dom, do próprio pensar. É ordem, não apagamento.',
+      solution: 'Releia o texto com olhos livres da cultura. Submissão é escolha consciente dentro de uma aliança, não ausência de si mesma. Traga sua voz de volta. Deus te criou inteira, não pela metade.',
+      cta: 'Me siga para conteúdos que respeitam fé e identidade ✦'
+    },
+    {
+      id: 3, category: 'Opinião', funnel: 'meio',
+      title: 'O perigo de ser a mulher forte o tempo todo.',
+      location: 'Cozinha',
+      hook: 'Tem uma coisa que ninguém te contou sobre ser a mulher forte da casa: ela também quebra.',
+      development: 'A mulher forte não chora na frente dos outros. Resolve tudo. Aguenta tudo. Sustenta tudo. Até o dia em que o corpo avisa que não dá mais. Síndrome do pânico, enxaqueca crônica, insônia — o corpo grita o que a boca não pôde dizer.',
+      solution: 'Trocar força por inteireza. Forte não é quem carrega tudo: é quem sabe pedir ajuda, delegar, descansar sem culpa. Comece essa semana: uma tarefa que você vai soltar. Uma ajuda que você vai aceitar.',
+      cta: 'Comenta abaixo: qual peso você vai soltar essa semana?'
+    },
+    {
+      id: 4, category: 'Opinião', funnel: 'meio',
+      title: 'O marido também adoece quando a esposa vira mãe.',
+      location: 'Quarto',
+      hook: 'Você já parou pra pensar que o homem que você amou pode estar morrendo de saudade de você?',
+      development: 'Quando a maternidade chega, muita mulher esquece que era esposa antes. O marido vira ajudante, co-piloto, quase um estranho que divide o teto. E ele silencia. Mas adoece também — emocional, sexual, afetivamente.',
+      solution: 'Reserve 20 minutos no dia só para olhar pra ele como mulher, não como mãe do filho dele. Faça uma pergunta que não seja sobre a casa. Toque sem segunda intenção. Casamento se recupera nos detalhes.',
+      cta: 'Salva esse vídeo e assista com seu marido hoje ✦'
+    },
+    {
+      id: 5, category: 'Opinião', funnel: 'topo',
+      title: 'Divisão 50/50 não funciona para todo casal (e tudo bem).',
+      location: 'Cozinha',
+      hook: 'Te vendem que casamento é 50/50. Mentira. Casamento é 100/100 em temporadas diferentes.',
+      development: 'Tem semana que ela dá 80, ele dá 20. Tem mês que ele sustenta emocionalmente, ela sustenta logisticamente. Quem conta tarefas, conta ressentimento. Quem mede amor, perde.',
+      solution: 'Troque a planilha pela conversa. Pergunte: "como você tá essa semana? o que precisa de mim?". Divisão justa é a que o casal combina — não a que o Instagram impõe.',
+      cta: 'Marca aqui aquele casal que ama entender o amor ✦'
+    },
+    {
+      id: 6, category: 'Opinião', funnel: 'meio',
+      title: 'Não se case com um homem que não fala de finanças.',
+      location: 'Escritório',
+      hook: 'Se ele foge quando o assunto é dinheiro, corre. Não amanhã. Hoje.',
+      development: 'Dinheiro é intimidade. Casal que não senta pra ver boleto junto, não senta pra sonhar junto. Homem que esconde quanto ganha, esconde mais coisa. E mulher que aceita não saber, perde poder de decisão sobre a própria vida.',
+      solution: 'Antes do sim, três perguntas: quanto você ganha, quanto você deve, quanto você sonha poupar. Se ele travar em qualquer uma, você tem sua resposta. Depois de casada: reunião financeira mensal é inegociável.',
+      cta: 'Comenta FINANÇAS se quer o roteiro dessa conversa'
+    },
+    {
+      id: 7, category: 'Opinião', funnel: 'meio',
+      title: 'Eu recuperei minha identidade que se perdeu no puerpério.',
+      location: 'Quarto',
+      hook: 'Eu olhei no espelho e não me reconheci. Não era o corpo. Eram os olhos vazios.',
+      development: 'Puerpério é um apagamento silencioso. Você vira função: amamentação, troca, sono picado, casa. Seu nome some. Seus sonhos entram em modo avião. E você aprende a chamar isso de amor, quando na verdade é luto.',
+      solution: 'Três passos que me trouxeram de volta: (1) uma hora por dia só minha — mesmo que chorando no banho; (2) um sonho antigo retomado (eu voltei a escrever); (3) pedir ajuda sem achar que estou falhando como mãe.',
+      cta: 'Salva esse vídeo. Daqui 6 meses você vai querer reler ✦'
+    },
+    {
+      id: 8, category: 'Opinião', funnel: 'meio',
+      title: 'Gestão emocional não é ficar calma, é se escolher.',
+      location: 'Escritório',
+      hook: 'Gestão emocional não é engolir choro. É decidir no que você vai gastar sua energia hoje.',
+      development: 'Ensinaram que mulher equilibrada é a que não reage. Errado. A que não reage adoece. Gestão emocional é escutar a emoção, nomear, e escolher uma resposta consciente — não automática.',
+      solution: 'Técnica dos 3 segundos: respire, nomeie a emoção ("estou com raiva porque..."), escolha a ação. Não é sobre ficar calma: é sobre não reagir do lugar ferido. É sobre se escolher antes de escolher a paz dos outros.',
+      cta: 'Comenta qual emoção mais te domina essa semana'
+    },
+    {
+      id: 9, category: 'Opinião', funnel: 'meio',
+      title: 'Admiração: o ingrediente silencioso que sustenta o amor.',
+      location: 'Quintal',
+      hook: 'Paixão acaba. Desejo oscila. Mas o que sustenta um casamento por 30 anos é uma palavra que ninguém fala: admiração.',
+      development: 'Você pode amar alguém que você não admira mais? Pode. Mas você não volta a desejar. A mulher que perdeu admiração pelo marido vira mãe dele. O homem que perdeu admiração pela esposa vira colega de quarto.',
+      solution: 'Toda noite, uma frase: "hoje eu admirei você quando...". Se você não achar nada, o problema é sério. Se achar, repete em voz alta. Admiração dita em voz alta vira liga conjugal.',
+      cta: 'Salva e testa essa semana. Depois me conta no direct ✦'
+    },
+    {
+      id: 10, category: 'Opinião', funnel: 'topo',
+      title: 'Por que decidi diminuir o ritmo em um mundo que exige pressa.',
+      location: 'Quintal',
+      hook: 'Eu desacelerei. E quase todo mundo achou que eu tinha desistido.',
+      development: 'Vivemos na era da produtividade tóxica. Mulher que não está "ocupada" parece medíocre. Mas eu aprendi que pressa é inimiga da presença. E presença é onde a vida acontece — com o filho, com o marido, com Deus, comigo.',
+      solution: 'Uma semana: você acorda e não olha o celular por 1 hora. Toma café devagar. Olha seu filho nos olhos. Reza. Não é sobre fazer menos — é sobre fazer o que importa, sem correr do próprio corpo.',
+      cta: 'Me siga se você também está cansada de ter pressa ✦'
+    },
+    {
+      id: 11, category: 'Opinião', funnel: 'meio',
+      title: 'O que eu faço quando perco a paciência com meu filho.',
+      location: 'Cozinha',
+      hook: 'Eu grito. E choro depois. E você também. E não faz de nós piores mães.',
+      development: 'Mãe perfeita é ficção. Mãe que nunca se alterou é mentira bem contada. O que nos define não é nunca errar: é como a gente repara. A culpa silenciosa destrói mais que o grito isolado.',
+      solution: 'Três passos que uso toda vez que falho: (1) respiro e saio do cômodo; (2) volto, abaixo até a altura dele, peço desculpa de verdade; (3) nomeio a emoção: "mamãe ficou muito cansada, não foi sua culpa". A criança precisa ver o reparo.',
+      cta: 'Comenta qual dica você já testou — ou vai testar hoje'
+    },
+    {
+      id: 12, category: 'Opinião', funnel: 'topo',
+      title: 'Mulher pode ganhar sim mais que o marido.',
+      location: 'Escritório',
+      hook: 'Eu ganho mais que meu marido. E o nosso casamento nunca esteve tão bem.',
+      development: 'Ainda existe tabu. Ainda existe o olhar de reprovação. Ainda existe a mulher que esconde o próprio sucesso pra não ferir o ego de alguém. Mas homem seguro não é ameaçado pelo sucesso da esposa — ele é alimentado por ele.',
+      solution: 'Se você ganha mais: não peça desculpa por isso. Se você tem medo de ganhar mais: pergunte de onde veio esse medo. Sucesso feminino não rouba masculinidade — rouba só a masculinidade frágil. E essa, você não quer ao seu lado mesmo.',
+      cta: 'Compartilha com toda mulher que precisa lembrar disso ✦'
+    },
+
+    // REACT (6)
+    {
+      id: 13, category: 'React', funnel: 'topo',
+      title: 'Mulher forte não precisa de ajuda.',
+      location: 'Cozinha',
+      hook: 'Mulher forte não precisa de ajuda? Gente, que mentira é essa?',
+      development: 'Essa frase vendeu uma geração de mulheres esgotadas, solitárias, que acham que pedir ajuda é fracasso. Mas força real é saber que você não foi feita pra carregar o mundo sozinha — e tá tudo bem.',
+      solution: 'Hoje, peça uma ajuda. Pode ser o marido tirar a louça, a sua mãe ficar com as crianças 2 horas, uma amiga te escutar. Pedir ajuda é força. Autossuficiência tóxica é cansaço disfarçado de troféu.',
+      cta: 'Marca aquela amiga que precisa parar de ser "forte" sozinha ✦'
+    },
+    {
+      id: 14, category: 'React', funnel: 'topo',
+      title: 'Amizades femininas que não sobrevivem à maturidade.',
+      location: 'Praça',
+      hook: 'Amiga que só aparece quando ela precisa, tá tudo bem deixar no passado.',
+      development: 'Amadurecer dói porque mostra quem só estava por perto por conveniência. Você muda, elas somem. Você cresce, elas criticam. Você se recolhe pra se reconstruir, elas chamam de orgulho.',
+      solution: 'Três perguntas: ela comemora suas conquistas? Ela te procura quando está bem — não só quando precisa? Depois de conversar com ela, você sai leve ou pesada? Se duas respostas forem "não", é conhecida, não amiga.',
+      cta: 'Compartilha essa para aquela amiga de verdade ✦'
+    },
+    {
+      id: 15, category: 'React', funnel: 'topo',
+      title: 'Relacionamento saudável é não ter conflito.',
+      location: 'Quarto',
+      hook: 'Casal que não briga? Ou tá mentindo ou tá morto emocionalmente.',
+      development: 'Saudável não é ausência de conflito. É saber brigar sem destruir. Casal que nunca discorda, um deles está se apagando. E o pior: está chamando isso de paz.',
+      solution: 'Regra de ouro: brigue sobre o problema, nunca sobre a pessoa. Fale "eu sinto" em vez de "você sempre". Pause antes de ferir. Conflito bem feito fortalece. Conflito evitado apodrece silencioso.',
+      cta: 'Salva para quando a próxima discussão chegar ✦'
+    },
+    {
+      id: 16, category: 'React', funnel: 'topo',
+      title: 'Casal que briga muito, ama muito.',
+      location: 'Carro',
+      hook: 'Casal que briga muito, ama muito? Não. Casal que briga muito, provavelmente precisa de terapia.',
+      development: 'Romantizaram o caos. Confundiram intensidade com amor. Mas relacionamento que vive no grito, na crise, no ciclo "brigar-fazer as pazes", não é amor: é montanha-russa emocional. E ninguém mora em parque de diversão.',
+      solution: 'Amor maduro é calmo. É chato às vezes. É previsível no melhor sentido. Se sua relação é drama constante, a pergunta não é "como amar mais?" — é "o que em mim acha que preciso sofrer pra ser amada?".',
+      cta: 'Comenta se você já romantizou uma relação difícil'
+    },
+    {
+      id: 17, category: 'React', funnel: 'topo',
+      title: 'Mulher de sucesso não precisa de ninguém.',
+      location: 'Escritório',
+      hook: 'Mulher de sucesso não precisa de ninguém. Sério? Então o sucesso pra quê?',
+      development: 'Vendem independência como se ser sozinha fosse prêmio. E muita mulher conquista tudo — só pra chegar em casa e chorar num apartamento lindo e vazio. Autossuficiência não é ideal. É trauma com roupa de empoderamento.',
+      solution: 'Sucesso real é ter escolha: escolher estar com alguém, escolher se recolher, escolher pedir ajuda. Independência é saber que você pode — interdependência é escolher dividir. E dividir é o ápice do sucesso emocional.',
+      cta: 'Me siga para conteúdos que unem carreira e afeto ✦'
+    },
+    {
+      id: 18, category: 'React', funnel: 'meio',
+      title: 'Criança ferida, adulto reativo.',
+      location: 'Quarto',
+      hook: 'Aquele destempero seu hoje tem origem numa ferida de 7 anos que ninguém curou.',
+      development: 'Todo adulto reativo foi uma criança que precisou se defender sozinha. Você grita com seu filho? Talvez ninguém tenha escutado sua raiva aos 5. Você foge de conflito? Talvez alguém tenha te ensinado que brigar era perigoso.',
+      solution: 'Quando reagir desproporcionalmente: pergunte "que idade tem a emoção que estou sentindo agora?". Geralmente não é a adulta. Nomear a ferida é o primeiro passo. Terapia é o segundo. Dar à sua criança interna o que ela nunca teve — é o caminho inteiro.',
+      cta: 'Salva esse vídeo. Releia daqui a 1 semana ✦'
+    },
+
+    // LISTAS (6)
+    {
+      id: 19, category: 'Listas', funnel: 'meio',
+      title: '5 sinais de disfunção emocional que você normalizou.',
+      location: 'Escritório',
+      hook: 'Você não tá bem. Só aprendeu a chamar de normal.',
+      development: 'A gente normaliza tanta coisa que confunde disfunção com personalidade. Ansiedade virou "sou assim". Insônia virou "tenho muita coisa na cabeça". Explosão virou "tô estressada". Mas isso não é você: é sintoma.',
+      solution: 'Os 5 sinais: (1) dormir mal mais de 3 noites por semana; (2) reagir chorando ou gritando por coisas pequenas; (3) dor de cabeça e no corpo sem causa médica; (4) sentir culpa em descansar; (5) não conseguir ficar sozinha com seus pensamentos. Reconheceu 2? Procure ajuda.',
+      cta: 'Salva e reavalie em 30 dias como você está'
+    },
+    {
+      id: 20, category: 'Listas', funnel: 'meio',
+      title: '3 hábitos que salvaram meu casamento.',
+      location: 'Cozinha',
+      hook: 'Não foi terapia. Não foi viagem. Foram 3 hábitos pequenos e diários.',
+      development: 'Casamento não se salva em evento. Se salva em repetição. E as grandes crises quase sempre vêm do acúmulo de pequenos desencontros que a gente não cuidou a tempo.',
+      solution: '(1) 20 minutos sem celular, só nós dois, todo dia — mesmo na cama antes de dormir; (2) reunião financeira e emocional toda sexta: "como você tá? do que você precisa?"; (3) elogio específico por dia: nunca "você é ótimo", sempre "hoje eu gostei quando você...".',
+      cta: 'Comenta qual hábito você vai testar essa semana'
+    },
+    {
+      id: 21, category: 'Listas', funnel: 'meio',
+      title: '3 limites que coloquei no trabalho para não negligenciar meu lar.',
+      location: 'Escritório',
+      hook: 'Ser excelente no trabalho e medíocre em casa não é sucesso. É troca ruim.',
+      development: 'Tem uma geração de mulheres construindo impérios profissionais enquanto o casamento desmorona e os filhos crescem estranhos. Não precisa ser assim. Limite não é diminuir — é proteger o que realmente importa.',
+      solution: '(1) Nenhuma reunião depois das 18h — a não ser emergência real; (2) celular do trabalho fica na gaveta aos finais de semana; (3) almoço de segunda é sempre em casa, sem tela. Meu lar não é prioridade "quando sobra tempo": é a base que sustenta tudo.',
+      cta: 'Salva e adapta pra sua realidade ✦'
+    },
+    {
+      id: 22, category: 'Listas', funnel: 'topo',
+      title: '5 minutos que mudam o clima da sua casa.',
+      location: 'Cozinha',
+      hook: 'Cinco minutos. É só isso que separa a casa pesada da casa leve.',
+      development: 'A energia da casa não depende do tamanho nem da decoração. Depende de rituais pequenos que ninguém te ensinou porque ninguém te mostrou que existem.',
+      solution: 'Antes do almoço ou jantar: (1) abra uma janela; (2) acenda uma vela ou incenso suave; (3) coloque uma música baixa que você ama; (4) arrume uma superfície — só uma; (5) respire fundo 3 vezes antes de chamar a família. Cinco minutos. Sua casa muda.',
+      cta: 'Testa hoje e compartilha o resultado nos stories ✦'
+    },
+    {
+      id: 23, category: 'Listas', funnel: 'meio',
+      title: '3 conversas difíceis que toda mulher cristã deveria ter com o marido.',
+      location: 'Quarto',
+      hook: 'Tem 3 conversas que sustentam um casamento cristão. E a maioria dos casais foge das 3.',
+      development: 'Igreja ensina sobre oração em casal, mas quase ninguém ensina como conversar sobre o que dói. E aí o casamento vira aparência de santo por fora, ressentimento por dentro.',
+      solution: '(1) Sexualidade: o que te agrada, o que te machuca, o que você quer explorar; (2) Finanças: sonhos, dívidas, limites, sustento; (3) Papéis: o que cada um espera do outro como marido, esposa, pai, mãe — sem a pressão da "mulher perfeita cristã". Santidade se constrói em verdade, não em silêncio.',
+      cta: 'Comenta ROTEIRO para receber o guia dessas conversas'
+    },
+    {
+      id: 24, category: 'Listas', funnel: 'meio',
+      title: 'Coisas que eu queria ter ouvido antes do meu casamento.',
+      location: 'Quintal',
+      hook: 'Ninguém me contou isso antes de dizer sim. E hoje eu conto pra você.',
+      development: 'Casamento real é muito diferente do casamento Instagram. E quanto mais cedo a mulher ouve a verdade, mais preparada ela chega — sem ilusão, com esperança lúcida.',
+      solution: '(1) Amor não sente o tempo todo — se decide; (2) você vai desejar se separar, e vai passar; (3) o sexo do primeiro ano não é o sexo do décimo (graças a Deus); (4) ele não vai te ler a sua mente, fale sobre o que você sente; (5) casamento bom dá trabalho todos os dias.',
+      cta: 'Marca aqui aquela amiga que vai casar em breve ✦'
+    },
+
+    // DINÂMICO (3)
+    {
+      id: 25, category: 'Dinâmico', funnel: 'topo',
+      title: '"O lar é o reflexo emocional da mãe." — Post Twitter estético',
+      location: 'Quintal',
+      hook: 'Imagem estética da casa iluminada, com a frase em tipografia elegante: "O lar é o reflexo emocional da mãe."',
+      development: 'Post visual de alta estética: foto da sala, cozinha ou mesa posta com luz natural. Fundo em tons naturais. Tipografia serifada. A frase vira gatilho emocional que gera identificação imediata e compartilhamento em stories.',
+      solution: 'Na legenda: "A casa não escuta o que você fala. Ela escuta como você se sente. Mãe em paz, casa em paz. Mãe em guerra, casa em eco. Cuidar de você é cuidar do seu lar — nessa ordem."',
+      cta: 'Salva e compartilha em stories ✦'
+    },
+    {
+      id: 26, category: 'Dinâmico', funnel: 'topo',
+      title: '"Cansaço de mãe não se resolve com banho quente." — Post Twitter',
+      location: 'Quarto',
+      hook: 'Post com fundo neutro, tipografia serifada elegante: "Cansaço de mãe não se resolve com banho quente. Resolve-se com ajuda, silêncio e escolha."',
+      development: 'Imagem estética simples: detalhe de uma xícara, um livro, uma janela. Frase forte no centro. O post ataca diretamente a romantização do "autocuidado raso" e gera identificação profunda nas mães que vivem exaustas.',
+      solution: 'Legenda: "Banho quente é paliativo. Cansaço mental de mãe precisa de: alguém que escute, uma tarefa delegada, um tempo sem ser mãe, um limite ensinado. Autocuidado real incomoda alguém ao redor. Se o seu não incomoda ninguém, talvez ainda não seja suficiente."',
+      cta: 'Compartilha com aquela mãe cansada ✦'
+    },
+    {
+      id: 27, category: 'Dinâmico', funnel: 'topo',
+      title: 'Trend Família: quando ele chega do trabalho e... (com Thiago)',
+      location: 'Cozinha',
+      hook: 'Trend de casal humanizada: a esperada cena "quando ele chega do trabalho e..." seguida de uma virada real, não romantizada.',
+      development: 'Formato: corte rápido. Primeira cena — expectativa romantizada (beijo, flores). Segunda cena — realidade gostosa: ele chega, pega a criança no colo, ela termina o jantar, trocam um olhar cúmplice. Humaniza. Mostra o marido não como personagem, mas como parceiro real.',
+      solution: 'Narração ou texto na tela: "Não é flor todo dia. É presença todo dia. E isso sim, é amor adulto." Final com risada espontânea entre o casal. Conteúdo alto potencial de alcance + humanização da marca pessoal.',
+      cta: 'Comenta se seu marido também chega assim ✦'
+    },
+
+    // CONVERSÃO (3)
+    {
+      id: 28, category: 'Conversão', funnel: 'fundo',
+      title: 'Essa semana aconteceu isso com a minha mentorada.',
+      location: 'Escritório',
+      hook: 'Ontem, uma mentorada me mandou uma mensagem que me fez chorar. E eu preciso te contar.',
+      development: 'Ela chegou até mim há 2 meses. Disse que sentia que o casamento tinha virado contrato, que ela e o marido eram colegas de casa. Ela não dormia direito, não se reconhecia mais. Começamos a trabalhar gestão emocional, comunicação e identidade.',
+      solution: 'Ontem ela me escreveu: "hoje meu marido me olhou igual antes. E eu me senti eu de novo". Em 8 semanas. Não foi mágica. Foi método. Foi ela escolhendo se reencontrar antes de tentar consertar o casamento. Essa é a virada que eu ensino na mentoria.',
+      cta: 'Comenta MENTORIA que eu te chamo no direct ✦'
+    },
+    {
+      id: 29, category: 'Depoimento', funnel: 'fundo',
+      title: 'Minha aluna reconstruiu a confiança no casamento em 3 sessões.',
+      location: 'Escritório',
+      hook: 'Três sessões. Foi o que ela precisou pra olhar pro marido de novo — sem rancor.',
+      development: 'Ela chegou marcada: traição recente, confiança quebrada, coração duro. Não queria separar, mas não sabia como ficar. Muita mulher fica presa nesse meio termo por anos.',
+      solution: 'O que trabalhamos: nomear a dor sem se afogar nela, separar o que é perdão do que é esquecimento, e reconstruir o "eu" antes do "nós". Em 3 sessões ela escreveu: "voltei a sentir desejo por ele — sem negar o que aconteceu". Isso é método, não sorte.',
+      cta: 'Link na bio para as últimas vagas da mentoria ✦'
+    },
+    {
+      id: 30, category: 'Depoimento', funnel: 'fundo',
+      title: 'Minha aluna mudou isso na rotina e hoje o lar virou refúgio.',
+      location: 'Cozinha',
+      hook: 'Ela mudou três coisas na rotina. E o marido disse: "parece que voltei pra casa depois de anos".',
+      development: 'Quando ela começou a mentoria, a casa era tensa. Filhos gritando, marido ausente emocionalmente, ela no automático. Ninguém queria estar em casa — nem ela mesma. Esse é o diagnóstico de milhares de lares silenciosos.',
+      solution: 'Três mudanças que ela implementou com meu método: (1) ritual de 5 minutos pré-jantar pra baixar a energia da casa; (2) conversa semanal com o marido sobre o emocional — não a logística; (3) limite claro de trabalho e tela. Hoje ela me manda foto da mesa de jantar. Todo dia. Porque virou sagrado.',
+      cta: 'Comenta TRANSFORMAÇÃO no direct pra saber o próximo passo ✦'
+    }
+  ];
+
+  // Strategic distribution: 31 days, Sex pico = conversão
+  // May 2026 starts on Friday (day 1 = Fri), 31 days
+  // Day indices: 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+  // Fridays in May 2026: 1, 8, 15, 22, 29
+  const firstDayOffset = 5; // Friday
+  const daysInMonth = 31;
+
+  // Strategic calendar map — distribution rules:
+  // • Fridays (pico de alcance): Conversão & Depoimento
+  // • Segundas: Opinião forte (abertura de semana)
+  // • Terças/Quintas: React & Dinâmico (engajamento)
+  // • Quartas: Listas (conteúdo para salvar)
+  // • Sáb/Dom: Opinião emocional e bastidores
+  // 30 conteúdos em 31 dias — dia 24 (domingo após Conversão forte) é descanso editorial
+  const calendarMap = {
+    1:  28,  // Sex - CONVERSÃO (abertura forte do mês, pico semana 1)
+    2:  10,  // Sáb - Opinião estilo de vida (desacelerar)
+    3:  2,   // Dom - Opinião nicho cristão (submissão)
+    4:  1,   // Seg - Opinião abertura semana 2 (ressentimento)
+    5:  13,  // Ter - React (mulher forte)
+    6:  19,  // Qua - Lista (sinais disfunção)
+    7:  25,  // Qui - Dinâmico Twitter (lar reflexo)
+    8:  29,  // Sex - DEPOIMENTO (pico semana 2)
+    9:  4,   // Sáb - Opinião casal (marido adoece)
+    10: 11,  // Dom - Opinião maternidade (perco paciência) — Dia das Mães
+    11: 3,   // Seg - Opinião abertura semana 3 (mulher forte)
+    12: 14,  // Ter - React (amizades femininas)
+    13: 20,  // Qua - Lista (hábitos casamento)
+    14: 26,  // Qui - Dinâmico Twitter (cansaço mãe)
+    15: 30,  // Sex - DEPOIMENTO (pico semana 3)
+    16: 5,   // Sáb - Opinião (divisão 50/50)
+    17: 21,  // Dom - Lista (limites trabalho)
+    18: 7,   // Seg - Opinião abertura semana 4 (puerpério)
+    19: 15,  // Ter - React (conflito saudável)
+    20: 22,  // Qua - Lista (5 min casa)
+    21: 27,  // Qui - Trend família (com Thiago)
+    22: 12,  // Sex - Opinião forte (mulher ganha mais) — sem conversão extra
+    23: 16,  // Sáb - React (casal que briga muito)
+    24: 9,   // Dom - Opinião admiração (conjugal)
+    25: 6,   // Seg - Opinião abertura semana 5 (finanças)
+    26: 17,  // Ter - React (sucesso e solidão)
+    27: 23,  // Qua - Lista (3 conversas difíceis cristãs)
+    28: 18,  // Qui - React profundo (criança ferida)
+    29: 8,   // Sex - Opinião gestão emocional (fechamento forte)
+    30: 24,  // Sáb - Lista (coisas antes do casamento)
+    31: 0    // Dom - Bastidores/descanso editorial (sem conteúdo novo)
+  };
+
+  // ========= RENDER CALENDAR =========
+  const calendarGrid = document.getElementById('calendarGrid');
+  
+  // Empty cells before day 1
+  for (let i = 0; i < firstDayOffset; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'day-card empty';
+    calendarGrid.appendChild(cell);
+  }
+
+  // Day cells
+  for (let day = 1; day <= daysInMonth; day++) {
+    const contentId = calendarMap[day];
+    const content = contentId ? contentData.find(c => c.id === contentId) : null;
+    
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    
+    if (content) {
+      card.classList.add('has-content', `funnel-${content.funnel}`);
+      card.dataset.contentId = content.id;
+      card.style.animationDelay = `${day * 0.02}s`;
+      
+      card.innerHTML = `
+        <div class="day-number">${day}</div>
+        <span class="content-badge">${content.category}</span>
+        <div class="content-title">${content.title}</div>
+      `;
+      
+      card.addEventListener('click', () => openModal(content));
+    } else {
+      // Dia de descanso editorial (sem publicação nova)
+      card.classList.add('rest-day');
+      card.innerHTML = `
+        <div class="day-number">${day}</div>
+        <div class="rest-label">descanso<br/>editorial</div>
+      `;
+    }
+    
+    calendarGrid.appendChild(card);
+  }
+
+  // ========= RENDER IDEAS BANK =========
+  const categorySections = {
+    'Opinião': 'ideas-opiniao',
+    'React': 'ideas-react',
+    'Listas': 'ideas-listas',
+    'Dinâmico': 'ideas-dinamico',
+    'Conversão': 'ideas-conversao',
+    'Depoimento': 'ideas-conversao'
+  };
+
+  const funnelLabel = {
+    topo: 'Topo',
+    meio: 'Meio',
+    fundo: 'Fundo'
+  };
+
+  contentData.forEach(content => {
+    const containerId = categorySections[content.category];
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const card = document.createElement('div');
+    card.className = 'idea-card';
+    card.dataset.funnel = content.funnel;
+    card.innerHTML = `
+      <div class="idea-meta">
+        <span class="idea-tag">${content.category}</span>
+        <span class="idea-tag funnel-tag">${funnelLabel[content.funnel]} de funil</span>
+      </div>
+      <div class="idea-title">${content.title}</div>
+      <div class="idea-location">✦ ${content.location}</div>
+    `;
+    card.addEventListener('click', () => openModal(content));
+    container.appendChild(card);
+  });
+
+  // ========= MODAL =========
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalLocation = document.getElementById('modalLocation');
+  const modalTags = document.getElementById('modalTags');
+  const modalBody = document.getElementById('modalBody');
+  const modalClose = document.getElementById('modalClose');
+
+  function openModal(content) {
+    modalTitle.textContent = content.title;
+    modalLocation.innerHTML = `✦ Local de gravação: <strong style="color: var(--coffee); margin-left: 0.3rem;">${content.location}</strong>`;
+    
+    modalTags.innerHTML = `
+      <span class="modal-tag">${content.category}</span>
+      <span class="modal-tag funnel-${content.funnel}-tag">${funnelLabel[content.funnel]} de funil</span>
+    `;
+    
+    modalBody.innerHTML = `
+      <div class="script-section">
+        <div class="script-label">
+          <span class="script-label-text">Gancho</span>
+          <span class="script-label-time">até 3 segundos</span>
+          <span class="script-divider"></span>
+        </div>
+        <div class="script-content">${content.hook}</div>
+      </div>
+      
+      <div class="script-section">
+        <div class="script-label">
+          <span class="script-label-text">Desenvolvimento</span>
+          <span class="script-label-time">contexto & dor</span>
+          <span class="script-divider"></span>
+        </div>
+        <div class="script-content">${content.development}</div>
+      </div>
+      
+      <div class="script-section solution">
+        <div class="script-label">
+          <span class="script-label-text">Solução prática</span>
+          <span class="script-label-time">virada de chave</span>
+          <span class="script-divider"></span>
+        </div>
+        <div class="script-content">${content.solution}</div>
+      </div>
+      
+      <div class="script-section cta">
+        <div class="script-label">
+          <span class="script-label-text">Chamada para ação</span>
+          <span class="script-label-time">${funnelLabel[content.funnel]} de funil</span>
+          <span class="script-divider"></span>
+        </div>
+        <div class="script-content">${content.cta}</div>
+      </div>
+    `;
+
+    modalOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  modalClose.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ========= TABS =========
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.tab-content');
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.remove('active'));
+      tabContents.forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${target}`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
